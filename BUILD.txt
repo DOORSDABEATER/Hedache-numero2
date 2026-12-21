@@ -1,0 +1,1 @@
+Build Axiomobile from axiomobile.zip with Gradle and Java 25.
