@@ -1,6 +1,9 @@
-name: Build Axiomobile
+name: Build Axiomobile 2
 on:
   push:
+    paths:
+      - 'axiomobile2.zip'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,15 +19,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.7.0'
-      - name: Extract project
-        run: unzip -o axiomobile.zip
-      - name: Fix BlockPos API compatibility
+      - name: Extract new source
         run: |
-          sed -i 's/at.getBottomCenter()/net.minecraft.world.phys.Vec3.atBottomCenterOf(at)/g' src/main/java/dev/doorsdabeater/axiomobile/net/ServerEditor.java
+          rm -rf src build
+          unzip -o axiomobile2.zip
       - name: Build
         run: gradle clean build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: Axiomobile-JAR
+          name: Axiomobile-2-JAR
           path: build/libs/*.jar
           if-no-files-found: error
