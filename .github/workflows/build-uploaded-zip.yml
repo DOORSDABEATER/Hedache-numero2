@@ -1,0 +1,34 @@
+name: Build uploaded Axiomobile ZIP
+on:
+  push:
+    paths:
+      - 'axiomobileuhyeh.zip'
+      - '.github/workflows/build-uploaded-zip.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Extract uploaded source
+        run: |
+          mkdir -p build-input
+          cp build.gradle settings.gradle build-input/
+          unzip -q axiomobileuhyeh.zip -d build-input
+      - name: Build
+        working-directory: build-input
+        run: gradle clean build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axiomobile-jar
+          path: |
+            build-input/build/libs/*.jar
+            !build-input/build/libs/*-sources.jar
+          if-no-files-found: error
