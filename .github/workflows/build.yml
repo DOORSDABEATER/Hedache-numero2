@@ -23,6 +23,9 @@ jobs:
         run: |
           rm -rf src build
           unzip -o axiomobile2.zip
+      - name: Fix BlockPos API compatibility
+        run: |
+          sed -i 's/at.getBottomCenter()/net.minecraft.world.phys.Vec3.atBottomCenterOf(at)/g' src/main/java/dev/doorsdabeater/axiomobile/net/ServerEditor.java
       - name: Build
         run: gradle clean build --stacktrace
       - uses: actions/upload-artifact@v4
