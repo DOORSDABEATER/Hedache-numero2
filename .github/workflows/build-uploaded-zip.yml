@@ -1,8 +1,9 @@
-name: Build uploaded Axiomobile ZIP
+name: Build Axiomobile UI update
 on:
   push:
     paths:
-      - 'axiomobileuhyeh.zip'
+      - 'axiomobile-ui.zip'
+      - 'axiomobile2.zip'
       - '.github/workflows/build-uploaded-zip.yml'
   workflow_dispatch:
 jobs:
@@ -17,26 +18,29 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.7.0'
-      - name: Extract uploaded source
+      - name: Extract base project and overlay UI update
         run: |
+          rm -rf build-input
           mkdir -p build-input
           cp build.gradle settings.gradle build-input/
-          unzip -q axiomobileuhyeh.zip -d build-input
+          unzip -q axiomobile2.zip -d build-input
+          unzip -oq axiomobile-ui.zip -d build-input
       - name: Fix BlockPos API compatibility
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p = Path("build-input/src/main/java/dev/doorsdabeater/axiomobile/net/ServerEditor.java")
-          s = p.read_text()
-          assert "at.getBottomCenter()" in s
-          p.write_text(s.replace("at.getBottomCenter()", "new net.minecraft.world.phys.Vec3(at.getX() + 0.5, at.getY(), at.getZ() + 0.5)"))
+          if p.exists():
+              s = p.read_text()
+              s = s.replace("at.getBottomCenter()", "net.minecraft.world.phys.Vec3.atBottomCenterOf(at)")
+              p.write_text(s)
           PY
       - name: Build
         working-directory: build-input
-        run: gradle clean build --no-daemon
+        run: gradle clean build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: axiomobile-jar
+          name: Axiomobile-UI-JAR
           path: |
             build-input/build/libs/*.jar
             !build-input/build/libs/*-sources.jar
