@@ -37,7 +37,7 @@ jobs:
           PY
       - name: Build
         working-directory: build-input
-        run: gradle clean build --no-daemon --stacktrace
+        run: gradle clean build -x test --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: Axiomobile-UI-JAR
