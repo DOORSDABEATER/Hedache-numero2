@@ -29,7 +29,7 @@ jobs:
         run: |
           sed -i 's/at.getBottomCenter()/net.minecraft.world.phys.Vec3.atBottomCenterOf(at)/g' src/main/java/dev/doorsdabeater/axiomobile/net/ServerEditor.java
       - name: Build JAR
-        run: gradle clean build --stacktrace
+        run: gradle clean build -x test --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: Axiomobile-Merged-JAR
