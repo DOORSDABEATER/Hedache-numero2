@@ -1,9 +1,11 @@
-name: Build Axiomobile 2
+name: Build Axiomobile (merged source)
 on:
   push:
     paths:
-      - 'axiomobile2.zip'
+      - 'axiomobile-merged (1).zip'
       - '.github/workflows/build.yml'
+      - 'build.gradle'
+      - 'settings.gradle'
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,17 +21,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.7.0'
-      - name: Extract new source
+      - name: Extract latest merged source
         run: |
           rm -rf src build
-          unzip -o axiomobile2.zip
+          unzip -o 'axiomobile-merged (1).zip'
       - name: Fix BlockPos API compatibility
         run: |
           sed -i 's/at.getBottomCenter()/net.minecraft.world.phys.Vec3.atBottomCenterOf(at)/g' src/main/java/dev/doorsdabeater/axiomobile/net/ServerEditor.java
-      - name: Build
+      - name: Build JAR
         run: gradle clean build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: Axiomobile-2-JAR
+          name: Axiomobile-Merged-JAR
           path: build/libs/*.jar
           if-no-files-found: error
